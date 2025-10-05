@@ -9,10 +9,11 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { authService } from '@/lib/api/auth';
 import { LoginData } from '@/types';
+
 export default function LoginPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-const [errors, setErrors] = useState<Record<string, string | string[]>>({});
+  const [errors, setErrors] = useState<Record<string, string | string[]>>({});
   const [formData, setFormData] = useState<LoginData>({
     email: '',
     password: '',
@@ -22,7 +23,7 @@ const [errors, setErrors] = useState<Record<string, string | string[]>>({});
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     if (errors[name]) {
-setErrors((prev) => ({ ...prev, [name]: '' }));
+      setErrors(prev => ({ ...prev, [name]: '' }));
     }
   };
 
@@ -32,23 +33,42 @@ setErrors((prev) => ({ ...prev, [name]: '' }));
     setErrors({});
 
     try {
+      console.log('Login: Starting login with data:', formData);
       const response = await authService.login(formData);
-      
+
+      console.log('Login: Response received:', response);
+      console.log('Login: Is email verified?', !!response.data?.email_verified_at);
+
       if (response.status && response.data) {
         authService.saveToken(response.data.token);
         authService.saveUser(response.data);
-        
+
+        // ✅ fix: نحفظ التوكن كـ cookie علشان middleware يقدر يشوفه
+        document.cookie = `token=${response.data.token}; path=/; max-age=86400; SameSite=Lax`;
+
+        const savedToken = authService.getToken();
+        const savedUser = authService.getUser();
+        console.log('Login: Saved token exists?', !!savedToken);
+        console.log('Login: Saved user from localStorage:', savedUser);
+        console.log('Login: Saved user email verified?', !!savedUser?.email_verified_at);
+
         if (!response.data.email_verified_at) {
+          console.log('Login: Email not verified, redirecting to /verify');
           router.push('/verify');
         } else {
-          router.push('/product/1');
+          console.log('Login: Email verified, redirecting to /dashboard');
+          router.push('/dashboard');
         }
+      } else {
+        throw new Error('Invalid response from server');
       }
-} catch (error: unknown) {
-  const err = error as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };      if (error.response?.data?.errors) {
-        setErrors(error.response.data.errors);
-      } else if (error.response?.data?.message) {
-        setErrors({ general: error.response.data.message });
+    } catch (error: unknown) {
+      console.error('Login: Error occurred:', error);
+      const err = error as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } };
+      if (err.response?.data?.errors) {
+        setErrors(err.response.data.errors);
+      } else if (err.response?.data?.message) {
+        setErrors({ general: err.response.data.message });
       } else {
         setErrors({ general: 'Login failed. Please check your credentials.' });
       }
@@ -143,7 +163,8 @@ setErrors((prev) => ({ ...prev, [name]: '' }));
 
           <div className="mt-6 text-center">
             <p className="text-gray-600">
-Don&apos;t have an account?{' '}              <Link
+              Don&apos;t have an account?{' '}
+              <Link
                 href="/register"
                 className="text-primary font-semibold hover:text-primary-dark transition-colors"
               >

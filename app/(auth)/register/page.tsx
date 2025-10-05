@@ -58,6 +58,12 @@ export default function RegisterPage() {
     }
   };
 
+  // ✅ دالة جديدة للذهاب إلى Login مع مسح البيانات القديمة
+  const handleGoToLogin = () => {
+    authService.clearAuth();
+    router.push('/login');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-white to-secondary/5 flex items-center justify-center p-3 sm:p-4 md:p-6">
       <motion.div
@@ -189,12 +195,12 @@ export default function RegisterPage() {
           <div className="mt-4 sm:mt-6 text-center">
             <p className="text-sm sm:text-base text-gray-600">
               Already have an account?{' '}
-              <Link
-                href="/login"
+              <button
+                onClick={handleGoToLogin}
                 className="text-primary font-semibold hover:text-primary-dark transition-colors"
               >
                 Sign In
-              </Link>
+              </button>
             </p>
           </div>
         </div>

@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: "Skip E-Commerce - Shop Now",
+  title: "Login",
   description: "Your ultimate shopping destination",
 };
 
